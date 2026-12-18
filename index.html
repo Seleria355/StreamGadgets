@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonidos para el TTS</title>
+<style>
+  :root { --bg:#16151a; --card:#211f27; --borde:#34313d; --txt:#ece9f2; --sub:#a29db0; --acento:#9146ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.5 system-ui,"Segoe UI",Ubuntu,sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  p { color:var(--sub); margin:0 0 16px; }
+  .barra { display:flex; gap:10px; margin-bottom:16px; }
+  input { flex:1; min-width:0; background:#14131a; color:var(--txt); border:1px solid var(--borde); border-radius:8px; padding:10px 12px; font:inherit; }
+  button { background:#3a3646; color:#fff; border:0; border-radius:8px; padding:9px 14px; font:600 14px system-ui,sans-serif; cursor:pointer; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--acento); outline-offset:2px; }
+  #lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:10px; }
+  .s { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--borde); border-radius:10px; padding:8px 10px; }
+  .s.sonando { border-color:var(--acento); }
+  .s .cod { background:var(--acento); min-width:54px; padding:6px 8px; font-size:16px; }
+  .s .nom { flex:1; min-width:0; overflow-wrap:anywhere; }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#2b2833; border:1px solid var(--borde); padding:10px 16px; border-radius:8px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  #toast.ver { opacity:1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔊 Sonidos para el TTS</h1>
+  <p>Escribe el código dentro del mensaje al canjear el TTS: «Hola, este es un canje [3] con sonido». Haz clic en un código para copiarlo.</p>
+  <div class="barra">
+    <input id="filtro" placeholder="Buscar por nombre o código…" aria-label="Buscar">
+    <button id="numerar" title="Pone código a los archivos nuevos de sonidos/ y rehace la carpeta web-publica/" hidden>Actualizar</button>
+  </div>
+  <div id="lista"></div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const FIJOS = [{"codigo": 1, "nombre": "faaah", "url": "sonidos/01.mp3?v=1797565686"}, {"codigo": 2, "nombre": "dry-fart", "url": "sonidos/02.mp3?v=1797565686"}, {"codigo": 3, "nombre": "alerta-peru", "url": "sonidos/03.mp3?v=1797565686"}, {"codigo": 4, "nombre": "piuw", "url": "sonidos/04.mp3?v=1797565686"}, {"codigo": 5, "nombre": "anime-ahh", "url": "sonidos/05.mp3?v=1797565686"}, {"codigo": 6, "nombre": "applepay", "url": "sonidos/06.mp3?v=1797565686"}, {"codigo": 7, "nombre": "notification_o14egLP", "url": "sonidos/07.mp3?v=1797565686"}, {"codigo": 8, "nombre": "huh-cat-meme", "url": "sonidos/08.mp3?v=1797565686"}, {"codigo": 9, "nombre": "shocked-sound-effect", "url": "sonidos/09.mp3?v=1797565686"}, {"codigo": 10, "nombre": "discord-notification", "url": "sonidos/10.mp3?v=1797565686"}, {"codigo": 11, "nombre": "gunshot-meme", "url": "sonidos/11.mp3?v=1797565686"}, {"codigo": 12, "nombre": "kids-saying-yay-sound-effect_3", "url": "sonidos/12.mp3?v=1797565686"}, {"codigo": 13, "nombre": "bone-crack", "url": "sonidos/13.mp3?v=1797565686"}, {"codigo": 14, "nombre": "brigido_NLlh81a", "url": "sonidos/14.mp3?v=1797565686"}, {"codigo": 15, "nombre": "aonde-estay-maldito", "url": "sonidos/15.mp3?v=1797565686"}, {"codigo": 16, "nombre": "miau-triste", "url": "sonidos/16.mp3?v=1797565686"}, {"codigo": 17, "nombre": "chupame-la-corneta", "url": "sonidos/17.mp3?v=1797565686"}, {"codigo": 18, "nombre": "nuagghhhh-scream_H3TDo14", "url": "sonidos/18.mp3?v=1797565686"}, {"codigo": 19, "nombre": "spiderman-meme-song", "url": "sonidos/19.mp3?v=1797565686"}, {"codigo": 20, "nombre": "chao-conchetumare_Fhy0J3u", "url": "sonidos/20.mp3?v=1797565686"}, {"codigo": 21, "nombre": "pixula-rica", "url": "sonidos/21.mp3?v=1797565686"}, {"codigo": 22, "nombre": "cat-laugh-meme-1", "url": "sonidos/22.mp3?v=1797565686"}, {"codigo": 23, "nombre": "perfect-fart", "url": "sonidos/23.mp3?v=1797565686"}, {"codigo": 24, "nombre": "capcut-explosion-sound", "url": "sonidos/24.mp3?v=1797565686"}, {"codigo": 25, "nombre": "67_SQlv2Xv", "url": "sonidos/25.mp3?v=1797565686"}, {"codigo": 26, "nombre": "bark-fart_XRsy1HE", "url": "sonidos/26.mp3?v=1797565686"}, {"codigo": 27, "nombre": "enrique", "url": "sonidos/27.mp3?v=1797565686"}, {"codigo": 28, "nombre": "rizz-sound-effect", "url": "sonidos/28.mp3?v=1797565686"}, {"codigo": 29, "nombre": "que-penca", "url": "sonidos/29.mp3?v=1797565686"}, {"codigo": 30, "nombre": "uuuyyyy-yingo", "url": "sonidos/30.mp3?v=1797565686"}, {"codigo": 31, "nombre": "spongebob-fail", "url": "sonidos/31.mp3?v=1797565686"}, {"codigo": 32, "nombre": "michael-jackson-hee-hee", "url": "sonidos/32.mp3?v=1797565686"}, {"codigo": 33, "nombre": "baby-laughing-meme", "url": "sonidos/33.mp3?v=1797565686"}, {"codigo": 34, "nombre": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-e-lutador", "url": "sonidos/34.mp3?v=1797565686"}, {"codigo": 35, "nombre": "yapo-apure-que-tamo-atrasao", "url": "sonidos/35.mp3?v=1797565686"}, {"codigo": 36, "nombre": "punch-gaming-sound-effect-hd_RzlG1GE", "url": "sonidos/36.mp3?v=1797565686"}, {"codigo": 37, "nombre": "metal-pipe-clang", "url": "sonidos/37.mp3?v=1797565686"}, {"codigo": 38, "nombre": "brijido-leo-rey", "url": "sonidos/38.mp3?v=1797565686"}, {"codigo": 39, "nombre": "teto-wav", "url": "sonidos/39.mp3?v=1797565686"}, {"codigo": 40, "nombre": "jose-antonio-kast", "url": "sonidos/40.mp3?v=1797565686"}, {"codigo": 41, "nombre": "ph-intro", "url": "sonidos/41.mp3?v=1797565686"}, {"codigo": 42, "nombre": "quien-es-ese-hombre-buena", "url": "sonidos/42.mp3?v=1797565686"}, {"codigo": 43, "nombre": "undertakers-bell_2UwFCIe", "url": "sonidos/43.mp3?v=1797565686"}, {"codigo": 44, "nombre": "mi-bombo-with-fart", "url": "sonidos/44.mp3?v=1797565686"}];   // en la web pública, aquí va la lista de sonidos
+const $ = id => document.getElementById(id);
+let sonidos = [], audio = null, parar = () => {};
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("ver"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("ver"), 2200); }
+
+function pintar() {
+  parar();
+  const crudo = $("filtro").value.trim().toLowerCase(), f = crudo.replace(/[\[\]]/g, "");
+  $("lista").textContent = "";
+  for (const s of sonidos) {
+    if (f && !(/^\d+$/.test(f) ? s.codigo === Number(f) || (crudo === f && s.nombre.includes(f)) : s.nombre.toLowerCase().includes(f))) continue;
+    const fila = document.createElement("div"); fila.className = "s";
+    const cod = document.createElement("button"); cod.className = "cod"; cod.textContent = `[${s.codigo}]`; cod.title = "Copiar código";
+    cod.onclick = () => navigator.clipboard.writeText(`[${s.codigo}]`).then(() => toast(`Copiado [${s.codigo}]`), () => toast("No se pudo copiar"));
+    const nom = document.createElement("span"); nom.className = "nom"; nom.textContent = s.nombre;
+    const btn = document.createElement("button"); btn.textContent = "▶"; btn.setAttribute("aria-label", "Escuchar " + s.nombre);
+    btn.onclick = () => {
+      const era = fila.classList.contains("sonando");
+      parar();
+      if (era) return;
+      audio = new Audio(s.url); audio.volume = .6;
+      fila.classList.add("sonando"); btn.textContent = "■";
+      parar = () => { audio.pause(); fila.classList.remove("sonando"); btn.textContent = "▶"; parar = () => {}; };
+      audio.onended = () => parar();
+      audio.play().catch(() => { parar(); toast("No se pudo reproducir"); });
+    };
+    fila.append(cod, nom, btn);
+    $("lista").appendChild(fila);
+  }
+  if (!$("lista").children.length) $("lista").textContent = sonidos.length ? "Ningún sonido coincide." : "Todavía no hay sonidos.";
+}
+async function cargar() { sonidos = FIJOS || await fetch("/api/sonidos").then(r => r.json()); pintar(); }
+$("filtro").oninput = pintar;
+$("numerar").hidden = !!FIJOS;
+$("numerar").onclick = async () => {
+  const r = await fetch("/api/sonidos/numerar", { method: "POST" }).then(r => r.json());
+  await cargar();
+  toast(r.nuevos ? `${r.nuevos} sonido(s) nuevo(s); web pública actualizada` : "Web pública actualizada");
+};
+cargar();
+</script>
+</body>
+</html>
