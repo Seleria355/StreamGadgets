@@ -28,9 +28,11 @@
   .op input { flex:none; width:17px; height:17px; padding:0; accent-color:var(--acento); }
   .op:has(input:checked) { border-color:var(--acento); background:#2c2440; }
   .op img { width:64px; height:64px; object-fit:contain; }
-  #guardar { background:var(--acento); margin-top:16px; padding:11px 20px; }
-  button:disabled { opacity:.5; cursor:default; }
-  #aviso { min-height:24px; margin:10px 0 0; } #aviso.mal { color:#ff8a8a; } #aviso.bien { color:#5fdc8c; }
+  #paso { position:sticky; bottom:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:16px; padding:12px 14px;
+    background:#2c2440; border:1px solid var(--acento); border-radius:12px; box-shadow:0 6px 20px #0009; }
+  #ordenes { display:flex; flex-wrap:wrap; gap:8px 18px; } .orden { display:flex; align-items:center; gap:8px; }
+  .orden code { background:#14131a; border-radius:8px; padding:8px 12px; font:600 16px ui-monospace,monospace; user-select:all; }
+  .orden button { background:var(--acento); }
   [hidden] { display:none !important; }
   #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#2b2833; border:1px solid var(--borde); padding:10px 16px; border-radius:8px; opacity:0; transition:opacity .2s; pointer-events:none; }
   #toast.ver { opacity:1; }
@@ -40,13 +42,11 @@
 <main>
   <section id="gustos" hidden>
     <h1>🎭 Tu voz en el directo</h1>
-    <p>Escribe tu nombre de Twitch, elige y guarda. Se usará cada vez que canjees el TTS.</p>
-    <input id="usuario" placeholder="Tu nombre de Twitch" aria-label="Tu nombre de Twitch" maxlength="26" autocomplete="off" autocapitalize="none" spellcheck="false" style="width:100%;max-width:340px">
+    <p>Elige una voz, copia el mensaje y pégalo en el chat mientras estoy en directo. Se usará cada vez que canjees el TTS, hasta que la cambies.</p>
     <h2>Voz</h2><div class="opciones" id="voces"></div>
     <div id="bloqueMemes"><h2>Voces meme</h2><div class="opciones" id="memes"></div></div>
     <div id="bloqueImagenes"><h2>Imagen</h2><div class="opciones" id="imagenes"></div></div>
-    <button id="guardar">Guardar mi elección</button>
-    <p id="aviso" role="status"></p>
+    <div id="paso" role="status" hidden><span>Pega esto en el chat:</span><div id="ordenes"></div></div>
   </section>
   <h1>🔊 Sonidos para el TTS</h1>
   <p>Escribe el código dentro del mensaje al canjear el TTS: «Hola, este es un canje [3] con sonido». Haz clic en un código para copiarlo.</p>
@@ -59,7 +59,7 @@
 <div id="toast" role="status"></div>
 <script>
 const FIJOS = [{"codigo": 1, "nombre": "faaah", "url": "sonidos/01.mp3?v=1797565686"}, {"codigo": 2, "nombre": "dry-fart", "url": "sonidos/02.mp3?v=1797565686"}, {"codigo": 3, "nombre": "alerta-peru", "url": "sonidos/03.mp3?v=1797565686"}, {"codigo": 4, "nombre": "piuw", "url": "sonidos/04.mp3?v=1797565686"}, {"codigo": 5, "nombre": "anime-ahh", "url": "sonidos/05.mp3?v=1797565686"}, {"codigo": 6, "nombre": "applepay", "url": "sonidos/06.mp3?v=1797565686"}, {"codigo": 7, "nombre": "notification_o14egLP", "url": "sonidos/07.mp3?v=1797565686"}, {"codigo": 8, "nombre": "huh-cat-meme", "url": "sonidos/08.mp3?v=1797565686"}, {"codigo": 9, "nombre": "shocked-sound-effect", "url": "sonidos/09.mp3?v=1797565686"}, {"codigo": 10, "nombre": "discord-notification", "url": "sonidos/10.mp3?v=1797565686"}, {"codigo": 11, "nombre": "gunshot-meme", "url": "sonidos/11.mp3?v=1797565686"}, {"codigo": 12, "nombre": "kids-saying-yay-sound-effect_3", "url": "sonidos/12.mp3?v=1797565686"}, {"codigo": 13, "nombre": "bone-crack", "url": "sonidos/13.mp3?v=1797565686"}, {"codigo": 14, "nombre": "brigido_NLlh81a", "url": "sonidos/14.mp3?v=1797565686"}, {"codigo": 15, "nombre": "aonde-estay-maldito", "url": "sonidos/15.mp3?v=1797565686"}, {"codigo": 16, "nombre": "miau-triste", "url": "sonidos/16.mp3?v=1797565686"}, {"codigo": 17, "nombre": "chupame-la-corneta", "url": "sonidos/17.mp3?v=1797565686"}, {"codigo": 18, "nombre": "nuagghhhh-scream_H3TDo14", "url": "sonidos/18.mp3?v=1797565686"}, {"codigo": 19, "nombre": "spiderman-meme-song", "url": "sonidos/19.mp3?v=1797565686"}, {"codigo": 20, "nombre": "chao-conchetumare_Fhy0J3u", "url": "sonidos/20.mp3?v=1797565686"}, {"codigo": 21, "nombre": "pixula-rica", "url": "sonidos/21.mp3?v=1797565686"}, {"codigo": 22, "nombre": "cat-laugh-meme-1", "url": "sonidos/22.mp3?v=1797565686"}, {"codigo": 23, "nombre": "perfect-fart", "url": "sonidos/23.mp3?v=1797565686"}, {"codigo": 24, "nombre": "capcut-explosion-sound", "url": "sonidos/24.mp3?v=1797565686"}, {"codigo": 25, "nombre": "67_SQlv2Xv", "url": "sonidos/25.mp3?v=1797565686"}, {"codigo": 26, "nombre": "bark-fart_XRsy1HE", "url": "sonidos/26.mp3?v=1797565686"}, {"codigo": 27, "nombre": "enrique", "url": "sonidos/27.mp3?v=1797565686"}, {"codigo": 28, "nombre": "rizz-sound-effect", "url": "sonidos/28.mp3?v=1797565686"}, {"codigo": 29, "nombre": "que-penca", "url": "sonidos/29.mp3?v=1797565686"}, {"codigo": 30, "nombre": "uuuyyyy-yingo", "url": "sonidos/30.mp3?v=1797565686"}, {"codigo": 31, "nombre": "spongebob-fail", "url": "sonidos/31.mp3?v=1797565686"}, {"codigo": 32, "nombre": "michael-jackson-hee-hee", "url": "sonidos/32.mp3?v=1797565686"}, {"codigo": 33, "nombre": "baby-laughing-meme", "url": "sonidos/33.mp3?v=1797565686"}, {"codigo": 34, "nombre": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-e-lutador", "url": "sonidos/34.mp3?v=1797565686"}, {"codigo": 35, "nombre": "yapo-apure-que-tamo-atrasao", "url": "sonidos/35.mp3?v=1797565686"}, {"codigo": 36, "nombre": "punch-gaming-sound-effect-hd_RzlG1GE", "url": "sonidos/36.mp3?v=1797565686"}, {"codigo": 37, "nombre": "metal-pipe-clang", "url": "sonidos/37.mp3?v=1797565686"}, {"codigo": 38, "nombre": "brijido-leo-rey", "url": "sonidos/38.mp3?v=1797565686"}, {"codigo": 39, "nombre": "teto-wav", "url": "sonidos/39.mp3?v=1797565686"}, {"codigo": 40, "nombre": "jose-antonio-kast", "url": "sonidos/40.mp3?v=1797565686"}, {"codigo": 41, "nombre": "ph-intro", "url": "sonidos/41.mp3?v=1797565686"}, {"codigo": 42, "nombre": "quien-es-ese-hombre-buena", "url": "sonidos/42.mp3?v=1797565686"}, {"codigo": 43, "nombre": "undertakers-bell_2UwFCIe", "url": "sonidos/43.mp3?v=1797565686"}, {"codigo": 44, "nombre": "mi-bombo-with-fart", "url": "sonidos/44.mp3?v=1797565686"}];   // en la web pública, aquí va la lista de sonidos
-const GUSTOS = {"activo": true, "servicio": "https://seleria355--tts-gustos.us-east.modal.run", "voces": [{"id": "es-CL-CatalinaNeural", "nombre": "Catalina (Chile)", "meme": false, "url": "voces/es-CL-CatalinaNeural-07cad478.mp3?v=1797626514"}, {"id": "es-CL-LorenzoNeural", "nombre": "Lorenzo (Chile)", "meme": false, "url": "voces/es-CL-LorenzoNeural-a1eac4fe.mp3?v=1797626514"}, {"id": "es-MX-DaliaNeural", "nombre": "Dalia (México)", "meme": false, "url": "voces/es-MX-DaliaNeural-40010373.mp3?v=1797626514"}, {"id": "es-MX-JorgeNeural", "nombre": "Jorge (México)", "meme": false, "url": "voces/es-MX-JorgeNeural-43977c7f.mp3?v=1797626514"}, {"id": "es-ES-ElviraNeural", "nombre": "Elvira (España)", "meme": false, "url": "voces/es-ES-ElviraNeural-4cc55799.mp3?v=1797626514"}, {"id": "es-ES-AlvaroNeural", "nombre": "Alvaro (España)", "meme": false, "url": "voces/es-ES-AlvaroNeural-c9c97f7e.mp3?v=1797626514"}, {"id": "es-AR-ElenaNeural", "nombre": "Elena (Argentina)", "meme": false, "url": "voces/es-AR-ElenaNeural-df20fe23.mp3?v=1797626514"}, {"id": "es-AR-TomasNeural", "nombre": "Tomas (Argentina)", "meme": false, "url": "voces/es-AR-TomasNeural-66b8ed7c.mp3?v=1797626514"}, {"id": "es-CO-SalomeNeural", "nombre": "Salome (Colombia)", "meme": false, "url": "voces/es-CO-SalomeNeural-4e33214f.mp3?v=1797626514"}, {"id": "es-CO-GonzaloNeural", "nombre": "Gonzalo (Colombia)", "meme": false, "url": "voces/es-CO-GonzaloNeural-afdce09c.mp3?v=1797626514"}, {"id": "es-PE-CamilaNeural", "nombre": "Camila (Perú)", "meme": false, "url": "voces/es-PE-CamilaNeural-40553963.mp3?v=1797626514"}, {"id": "es-VE-SebastianNeural", "nombre": "Sebastian (Venezuela)", "meme": false, "url": "voces/es-VE-SebastianNeural-4f0a95ab.mp3?v=1797626514"}, {"id": "rvc:farquaad", "nombre": "Lord Farquaad (latino)", "meme": true, "url": "voces/rvc-farquaad-a8cc99c3.mp3?v=1797626514"}, {"id": "rvc:loquendo", "nombre": "Loquendo Jorge", "meme": true, "url": "voces/rvc-loquendo-672b9e8e.mp3?v=1797626514"}, {"id": "rvc:miku", "nombre": "Hatsune Miku", "meme": true, "url": "voces/rvc-miku-208c8fe0.mp3?v=1797626514"}, {"id": "rvc:teto", "nombre": "Kasane Teto", "meme": true, "url": "voces/rvc-teto-a345db42.mp3?v=1797626514"}], "imagenes": []};  // y aquí, las voces e imágenes que se pueden elegir
+const GUSTOS = {"activo": true, "voces": [{"id": "es-CL-CatalinaNeural", "nombre": "Catalina (Chile)", "meme": false, "comando": "catalina", "url": "voces/es-CL-CatalinaNeural-07cad478.mp3?v=1797626514"}, {"id": "es-CL-LorenzoNeural", "nombre": "Lorenzo (Chile)", "meme": false, "comando": "lorenzo", "url": "voces/es-CL-LorenzoNeural-a1eac4fe.mp3?v=1797626514"}, {"id": "es-MX-DaliaNeural", "nombre": "Dalia (México)", "meme": false, "comando": "dalia", "url": "voces/es-MX-DaliaNeural-40010373.mp3?v=1797626514"}, {"id": "es-MX-JorgeNeural", "nombre": "Jorge (México)", "meme": false, "comando": "jorge", "url": "voces/es-MX-JorgeNeural-43977c7f.mp3?v=1797626514"}, {"id": "es-ES-ElviraNeural", "nombre": "Elvira (España)", "meme": false, "comando": "elvira", "url": "voces/es-ES-ElviraNeural-4cc55799.mp3?v=1797626514"}, {"id": "es-ES-AlvaroNeural", "nombre": "Alvaro (España)", "meme": false, "comando": "alvaro", "url": "voces/es-ES-AlvaroNeural-c9c97f7e.mp3?v=1797626514"}, {"id": "es-AR-ElenaNeural", "nombre": "Elena (Argentina)", "meme": false, "comando": "elena", "url": "voces/es-AR-ElenaNeural-df20fe23.mp3?v=1797626514"}, {"id": "es-AR-TomasNeural", "nombre": "Tomas (Argentina)", "meme": false, "comando": "tomas", "url": "voces/es-AR-TomasNeural-66b8ed7c.mp3?v=1797626514"}, {"id": "es-CO-SalomeNeural", "nombre": "Salome (Colombia)", "meme": false, "comando": "salome", "url": "voces/es-CO-SalomeNeural-4e33214f.mp3?v=1797626514"}, {"id": "es-CO-GonzaloNeural", "nombre": "Gonzalo (Colombia)", "meme": false, "comando": "gonzalo", "url": "voces/es-CO-GonzaloNeural-afdce09c.mp3?v=1797626514"}, {"id": "es-PE-CamilaNeural", "nombre": "Camila (Perú)", "meme": false, "comando": "camila", "url": "voces/es-PE-CamilaNeural-40553963.mp3?v=1797626514"}, {"id": "es-VE-SebastianNeural", "nombre": "Sebastian (Venezuela)", "meme": false, "comando": "sebastian", "url": "voces/es-VE-SebastianNeural-4f0a95ab.mp3?v=1797626514"}, {"id": "rvc:farquaad", "nombre": "Lord Farquaad (latino)", "meme": true, "comando": "farquaad", "url": "voces/rvc-farquaad-a8cc99c3.mp3?v=1797626514"}, {"id": "rvc:loquendo", "nombre": "Loquendo Jorge", "meme": true, "comando": "loquendo", "url": "voces/rvc-loquendo-672b9e8e.mp3?v=1797626514"}, {"id": "rvc:miku", "nombre": "Hatsune Miku", "meme": true, "comando": "miku", "url": "voces/rvc-miku-208c8fe0.mp3?v=1797626514"}, {"id": "rvc:teto", "nombre": "Kasane Teto", "meme": true, "comando": "teto", "url": "voces/rvc-teto-a345db42.mp3?v=1797626514"}], "imagenes": []};  // y aquí, las voces e imágenes que se pueden elegir
 const $ = id => document.getElementById(id);
 let sonidos = [], audio = null, parar = () => {};
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("ver"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("ver"), 2200); }
@@ -103,71 +103,44 @@ $("numerar").onclick = async () => {
 cargar();
 
 // ---------- voz e imagen de cada persona ----------
-let gustos = null, consulta = 0, tocado = false;
-const nombre = () => $("usuario").value.trim().replace(/^@/, "").toLowerCase();
-const valido = n => /^[a-z0-9_]{2,25}$/.test(n);
-function aviso(t, clase = "") { $("aviso").textContent = t; $("aviso").className = clase; }
-function marcar(grupo, id) {
-  const r = [...document.querySelectorAll(`input[name=${grupo}]`)];
-  (r.find(x => x.value === id) || r[0]).checked = true;
+function ordenar(grupo, comando) {   // enseña la orden para pegar en el chat
+  const texto = `!${grupo} ${comando}`;
+  let fila = $("orden-" + grupo);
+  if (!fila) {
+    fila = document.createElement("div"); fila.id = "orden-" + grupo; fila.className = "orden";
+    fila.append(document.createElement("code"), document.createElement("button"));
+    grupo === "voz" ? $("ordenes").prepend(fila) : $("ordenes").append(fila);
+  }
+  const [cod, btn] = fila.children;
+  cod.textContent = texto; btn.textContent = "Copiar";
+  btn.onclick = () => navigator.clipboard.writeText(texto).then(
+    () => { btn.textContent = "Copiado ✔"; toast("Copiado: pégalo en el chat del directo"); },
+    () => { getSelection().selectAllChildren(cod); toast("Cópialo a mano: ya está seleccionado"); });
+  $("paso").hidden = false;
 }
-const marcado = grupo => document.querySelector(`input[name=${grupo}]:checked`).value;
-function opcion(donde, grupo, o, imagen) {
+function opcion(donde, grupo, o) {
   const fila = document.createElement("div"); fila.className = "op";
   const l = document.createElement("label"), r = document.createElement("input");
-  r.type = "radio"; r.name = grupo; r.value = o.id; r.checked = !o.id; r.onchange = () => { tocado = true; aviso(""); };
+  r.type = "radio"; r.name = grupo; r.onchange = () => ordenar(grupo, o.comando);
   l.append(r);
-  if (imagen && o.url) { const i = new Image(); i.src = o.url; i.alt = ""; l.append(i); }
+  if (grupo === "imagen" && o.url) { const i = new Image(); i.src = o.url; i.alt = ""; l.append(i); }
   l.append(o.nombre); fila.append(l);
-  if (!imagen && o.url) {
+  if (grupo === "voz" && o.url) {
     const b = document.createElement("button"); b.textContent = "▶"; b.setAttribute("aria-label", "Escuchar " + o.nombre);
     b.onclick = () => escuchar(o.url, fila, b); fila.append(b);
   }
   $(donde).append(fila);
 }
-async function pedir(ruta, datos) {   // texto plano: así el navegador no hace una petición extra de permiso
-  const r = await fetch(gustos.servicio + ruta, { signal: AbortSignal.timeout(25000), ...(datos && { method: "POST", body: JSON.stringify(datos) }) });
-  return r.json();
-}
-async function consultar() {
-  const n = nombre(), yo = ++consulta;
-  if (!valido(n)) return;
-  tocado = false;
-  aviso("Buscando tu elección…");
-  try {
-    const d = await pedir("?u=" + n);
-    if (yo !== consulta) return;
-    if (!tocado) { marcar("voz", d.voz); if (gustos.imagenes.length) marcar("imagen", d.imagen); }
-    aviso(d.voz || d.imagen ? "Esto es lo que tienes guardado." : "Aún no has elegido nada.");
-  } catch { if (yo === consulta) aviso("No pude ver tu elección anterior, pero puedes guardar una nueva."); }
-}
-$("usuario").onchange = consultar;
-$("usuario").oninput = () => { consulta++; aviso(""); };
-$("guardar").onclick = async () => {
-  const n = nombre();
-  if (!valido(n)) { aviso("Escribe tu nombre de Twitch tal como sale en tu canal: letras, números y _", "mal"); $("usuario").focus(); return; }
-  consulta++;
-  $("guardar").disabled = true; aviso("Guardando…");
-  try {
-    const d = await pedir("", { usuario: n, voz: marcado("voz"), ...(gustos.imagenes.length && { imagen: marcado("imagen") }) });
-    if (d.ok) { aviso(`Guardado para ${n} ✔`, "bien"); try { localStorage.usuario = n; } catch {} }
-    else aviso(d.error || "No se pudo guardar", "mal");
-  } catch { aviso("No se pudo guardar. Revisa tu conexión e inténtalo otra vez.", "mal"); }
-  $("guardar").disabled = false;
-};
 (async () => {
-  gustos = GUSTOS || await fetch("/api/gustos").then(r => r.json());
+  const gustos = GUSTOS || await fetch("/api/gustos").then(r => r.json());
   if (!gustos.activo) return;
-  opcion("voces", "voz", { id: "", nombre: "Por defecto" });
+  const normal = { comando: "normal", nombre: "Por defecto" };
+  opcion("voces", "voz", normal);
   for (const v of gustos.voces) opcion(v.meme ? "memes" : "voces", "voz", v);
   $("bloqueMemes").hidden = !gustos.voces.some(v => v.meme);
   $("bloqueImagenes").hidden = !gustos.imagenes.length;
-  if (gustos.imagenes.length) { opcion("imagenes", "imagen", { id: "", nombre: "Por defecto" }, true); for (const i of gustos.imagenes) opcion("imagenes", "imagen", i, true); }
+  if (gustos.imagenes.length) { opcion("imagenes", "imagen", normal); for (const i of gustos.imagenes) opcion("imagenes", "imagen", { ...i, comando: i.id }); }
   $("gustos").hidden = false;
-  if (!gustos.servicio) { $("guardar").disabled = true; aviso("Vista previa: falta publicar el servicio que guarda las elecciones (./publicar-gustos.sh)."); return; }
-  $("usuario").addEventListener("focus", () => pedir("").catch(() => {}), { once: true });   // va despertando el servicio
-  try { $("usuario").value = localStorage.usuario || ""; } catch {}
-  if (valido(nombre())) consultar();
 })();
 </script>
 </body>
